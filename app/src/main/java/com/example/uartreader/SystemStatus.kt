@@ -10,3 +10,7 @@ data class SystemStatus(
     val ignitionState: Int,
     val lowPowerState: Int
 )
+{
+    val batteryVoltageInVolts: Double
+        get() = batteryVoltage / 1000.0
+}

@@ -11,7 +11,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : AppCompatActivity() {
 
@@ -62,7 +64,7 @@ class MainActivity : AppCompatActivity() {
                         status?.let {
                             appendLog(
                                 """
-                                Battery: ${it.batteryVoltage} mV
+                                Battery: ${it.batteryVoltageInVolts} V
                                 System Mode: ${it.systemMode}
                                 Firmware: ${it.firmwareMajor}.${it.firmwareMinor}.${it.firmwarePatch}
                                 CAN Baud Code: ${it.canBaudCode}
@@ -70,6 +72,7 @@ class MainActivity : AppCompatActivity() {
                                 Low Power: ${it.lowPowerState}
                                 """.trimIndent() + "\r\n"
                             )
+                            delay(15000.milliseconds)
                         }
                     }
                 }
