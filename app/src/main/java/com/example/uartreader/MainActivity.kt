@@ -2,6 +2,7 @@ package com.example.uartreader
 
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
@@ -16,6 +17,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvUartLog: TextView
     private lateinit var uartManager: RawUartManager
+    private val frameParser = UartFrameParser()
+    private val statusDecoder = SystemStatusDecoder()
 
     @RequiresApi(Build.VERSION_CODES.CINNAMON_BUN)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,14 +48,38 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             uartManager.rawRxFlow.collect { rawBytes ->
                 val hexString = rawBytes.toHexString(HexFormat.UpperCase)
-                appendLog("RX: $hexString\n")
+                Log.d("uart", "observeUartData: $hexString")
+
+                // Parse incoming bytes
+                val frames = frameParser.addData(rawBytes)
+
+                frames.forEach { frame ->
+
+                    if (frame.command == 0xA5) {
+
+                        val status = statusDecoder.decode(frame.payload)
+
+                        status?.let {
+                            appendLog(
+                                """
+                                Battery: ${it.batteryVoltage} mV
+                                System Mode: ${it.systemMode}
+                                Firmware: ${it.firmwareMajor}.${it.firmwareMinor}.${it.firmwarePatch}
+                                CAN Baud Code: ${it.canBaudCode}
+                                Ignition: ${it.ignitionState}
+                                Low Power: ${it.lowPowerState}
+                                """.trimIndent() + "\r\n"
+                            )
+                        }
+                    }
+                }
             }
         }
     }
 
     private fun appendLog(message: String){
         lifecycleScope.launch(Dispatchers.Main) {
-            tvUartLog.append(message+"\r\n")
+            tvUartLog.append(message)
 //
 //            if (tvUartLog.text.length > 5000){
 //                tvUartLog.text = tvUartLog.text.substring(2000)
