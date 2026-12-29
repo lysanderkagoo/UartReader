@@ -43,6 +43,10 @@ android {
         }
     }
 
+    buildFeatures{
+        viewBinding = true
+    }
+
     buildTypes {
 
         debug {
